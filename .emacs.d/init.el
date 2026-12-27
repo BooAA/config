@@ -33,7 +33,6 @@
           rotate
           shell-command-x
           sly
-          urgrep
           winum
           zenburn-theme))
 
@@ -371,7 +370,9 @@
         ("t" . ghostel-project)))
 
 (use-package grep
-  :custom (grep-template "ugrep --color=always -0Iinr -e <R>"))
+  :custom
+  (grep-use-null-device nil)
+  (grep-command "rg -n -H --no-heading --smart-case -e "))
 
 (use-package helm
   :custom
@@ -570,15 +571,6 @@
   (uniquify-after-kill-buffer-p t)
   (uniquify-buffer-name-style 'forward)
   (uniquify-separator "/"))
-
-(use-package urgrep
-  :custom
-  (urgrep-preferred-tools '(ripgrep ugrep git-grep grep))
-  (urgrep-search-regexp t)
-  :bind
-  (:map search-map
-        ("g" . urgrep)
-        ("G" . urgrep-run-command)))
 
 (use-package vc-hooks
   :custom (vc-follow-symlinks t))
