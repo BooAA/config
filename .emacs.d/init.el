@@ -15,35 +15,25 @@
           benchmark-init
           bluetooth
           clipetty
-          consult
-          coterm
           dts-mode
           easy-kill
           easy-kill-extras
           echo-bar
           ednc
-          elfeed
           engine-mode
           enwc
-          evil
-          exwm
           ghostel
           helm
           ibuffer-project
           kkp
-          magit
           move-dup
           naysayer-theme
           no-littering
           pulseaudio-control
-          request
           rotate
           shell-command-x
           sly
-          telega
           urgrep
-          vertico
-          w3m
           winum
           zenburn-theme))
 
@@ -112,17 +102,11 @@
   :custom (bash-completion-use-separate-processes t)
   :hook (after-init . bash-completion-setup))
 
-(use-package battery
-  :custom (battery-load-low 20)
-  :autoload (battery-format))
-
 (use-package bluetooth)
 
 (use-package browse-url
   :custom
-  (browse-url-browser-function #'browse-url-chrome)
-  (browse-url-chrome-arguments
-   '("--new-window" "--ozone-platform-hint=auto"))
+  (browse-url-browser-function #'ecef-browse-url)
   :bind
   ("C-c z ." . browse-url-at-point)
   ("C-c z b" . browse-url-of-buffer)
@@ -141,54 +125,6 @@
 
 (use-package clipetty
   :hook (after-init . global-clipetty-mode))
-
-(use-package comint
-  :config
-  (add-hook 'comint-output-filter-functions #'comint-osc-process-output))
-
-(use-package consult)
-
-(use-package consult-omni
-  :init
-  (add-to-list 'load-path "~/.emacs.d/site-lisp/consult-omni/")
-  (add-to-list 'load-path "~/.emacs.d/site-lisp/consult-omni/sources")
-
-  (defmacro consult-omni-with-vertico (&rest body)
-    `(unwind-protect
-         (progn
-           (setopt consult-project-function nil)
-           (vertico-mode 1)
-           ,@body)
-       (setopt consult-project-function
-               #'consult--default-project-function)
-       (vertico-mode -1)))
-
-  (defun consult-omni-project ()
-    (interactive)
-    (consult-omni-with-vertico
-     (let ((default-directory (project-root (project-current t))))
-       (call-interactively #'consult-omni-multi))))
-
-  (defun consult-omni-default-directory ()
-    (interactive)
-    (consult-omni-with-vertico
-     (call-interactively #'consult-omni-multi)))
-  :custom
-  (consult-omni-multi-sources '("ripgrep" "fd"))
-  (consult-omni-highlight-matches-in-file nil)
-  :commands
-  (consult-omni-multi)
-  :bind
-  (:map search-map
-        ("/" . consult-omni-default-directory)
-   :map project-prefix-map
-        ("/" . consult-omni-project))
-  :config
-  (require 'consult-omni-fd)
-  (require 'consult-omni-ripgrep))
-
-(use-package coterm
-  :hook (after-init . coterm-mode))
 
 (use-package custom
   :init (setq custom--inhibit-theme-enable nil))
@@ -210,14 +146,18 @@
 
 (use-package easy-kill-extra)
 
+(use-package ecef
+  :vc (:url "https://github.com/BooAA/ecef" :lisp-dir "lisp")
+  :custom
+  (ecef-browse-url-force-new t)
+  (ecef-search-url "https://www.google.com/search?q=%s"))
+
 (use-package echo-bar
   :custom
   (echo-bar-format
    '("[ "
      (:eval (format "%d" (1+ (tab-bar--current-tab-index))))
      " | "
-     ;; (:eval (battery-format "%b%p%%%" (battery-upower)))
-     ;; " | "
      system-name
      " | "
      (:eval (format-time-string "%a %b %d | %H:%M"))
@@ -263,15 +203,6 @@
   :custom (electric-pair-open-newline-between-pairs t)
   :hook (after-init . electric-pair-mode))
 
-(use-package elfeed
-  :custom
-  (elfeed-feeds
-   '(("https://chipsandcheese.com/feed/" chip)
-     ("https://sachachua.com/blog/category/emacs-news/feed/" emacs)
-     ("https://lwn.net/headlines/rss" linux)
-     ("https://planet.lisp.org/rss20.xml" lisp)))
-  (elfeed-search-filter "@3days-ago +unread"))
-
 (use-package engine-mode
   :hook
   (after-init . engine-mode)
@@ -287,149 +218,104 @@
 (use-package enwc
   :custom (enwc-default-backend 'nm))
 
-(use-package evil
-  :init (setq evil-disable-insert-state-bindings t))
-
-(use-package exwm
+(use-package ewm
+  :vc (:url "https://github.com/ezemtsov/ewm" :lisp-dir "lisp")
   :init
-  (defun exwm-run-command-async (command)
+  (defun ewm-run-command-async (command)
     (interactive (list (read-shell-command "$ ")))
     (start-process-shell-command command nil command))
 
-  (defun exwm-rename-buffer-title ()
-    (exwm-workspace-rename-buffer exwm-title))
+  (defun ewm-screenshot ()
+    (interactive)
+    (let* ((dir (expand-file-name "~/Pictures/Screenshots/"))
+           (file (concat dir (format-time-string "%Y-%m-%d_%H-%M-%S") ".png")))
+      (make-directory dir t)
+      (start-process-shell-command
+       "grim-slurp" nil
+       (format "grim -g \"$(slurp)\" %s" (shell-quote-argument file)))))
 
-  (defun exwm-chrome-set-simulation-key ()
-    (when (and exwm-class-name
-               (string= exwm-class-name "Google-chrome"))
-      (exwm-input-set-local-simulation-keys
-       `(;; Navigation
-         ([?\M-<] . [C-home])
-         ([?\M->] . [C-end])
-         ([?\C-a] . [home])
-         ([?\C-e] . [end])
-         ([?\C-v] . [next])
-         ([?\M-v] . [prior])
-         ([?\C-b] . [left])
-         ([?\C-f] . [right])
-         ([?\C-p] . [up])
-         ([?\C-n] . [down])
-         ([?\M-b] . [C-left])
-         ([?\M-f] . [C-right])
-         ([?\M-n] . [M-right])
-         ([?\M-p] . [M-left])
-         ;; Copy/Paste
-         ([?\C-w] . [?\C-x])
-         ([?\M-w] . [?\C-c])
-         ([?\C-y] . [?\C-v])
-         ([?\C-s] . [?\C-f])
-         ([?\C-\/] . [?\C-z])
-         ;; Other
-         ([?\C-d] . [delete])
-         ([?\M-d] . [C-delete])
-         (,(kbd "M-DEL") . [C-backspace])
-         ([?\C-k] . [S-end delete])
-         ([?\C-g] . [escape])))))
+  (defmacro tab-num (num)
+    (let ((fn-name (intern (format "tab-%d" num))))
+      `(defun ,fn-name ()
+         (interactive)
+         (tab-bar-select-tab ,num))))
 
-  (defun exwm-make-prefix-bindings (p)
-    (append
-     `((,(kbd (concat p "r")) . exwm-run-command-async)
-       (,(kbd (concat p "9")) . tab-last)
-       (,(kbd (concat p "<f1>")) .
-        pulseaudio-control-toggle-current-sink-mute)
-       (,(kbd (concat p "<f2>")) .
-        pulseaudio-control-decrease-sink-volume)
-       (,(kbd (concat p "<f3>")) .
-        pulseaudio-control-increase-sink-volume)
-       (,(kbd (concat p "S-<f1>")) .
-        pulseaudio-control-toggle-current-source-mute)
-       (,(kbd (concat p "S-<f2>")) .
-        pulseaudio-control-decrease-source-volume)
-       (,(kbd (concat p "S-<f3>")) .
-        pulseaudio-control-increase-source-volume)
-       (,(kbd (concat p "<f5>")) . exwm-reset)
-       (,(kbd (concat p "<print>")) . scrot))
-     (mapcar
-      (lambda (i)
-        `(,(kbd (format "%s%d" p i)) .
-          (lambda () (interactive) (tab-bar-select-tab ,i))))
-      (number-sequence 1 8))
-     (mapcan
-      (lambda (dir)
-        (list
-         `(,(kbd (format "%s<%s>" p dir)) .
-           ,(intern (concat "windmove-" dir)))
-         `(,(kbd (format "%sS-<%s>" p dir)) .
-           ,(intern (concat "windmove-swap-states-" dir)))
-         `(,(kbd (format "%sx <%s>" p dir)) .
-           ,(intern (concat "windmove-display-" dir)))
-         `(,(kbd (format "%sx S-<%s>" p dir)) .
-           ,(intern (concat "windmove-delete-" dir)))))
-      '("up" "down" "left" "right"))
-     (cl-mapcan
-      (lambda (key dir)
-        (list
-         `(,(kbd (concat p key)) .
-           ,(intern (concat "windmove-" dir)))
-         `(,(kbd (concat p (capitalize key))) .
-           ,(intern (concat "windmove-swap-states-" dir)))
-         `(,(kbd (concat p "x " key)) .
-           ,(intern (concat "windmove-display-" dir)))
-         `(,(kbd (concat p "x " (capitalize key))) .
-           ,(intern (concat "windmove-delete-" dir)))))
-      '("h" "j" "k" "l") '("left" "down" "up" "right"))))
-
+  (dolist (i (number-sequence 1 8))
+    (eval `(tab-num ,i)))
   :custom
-  (exwm-input-global-keys
-   `(([XF86AudioMute] .
-      pulseaudio-control-toggle-current-sink-mute)
-     ([XF86AudioLowerVolume] .
-      pulseaudio-control-decrease-sink-volume)
-     ([XF86AudioRaiseVolume] .
-      pulseaudio-control-increase-sink-volume)
-     ,@(exwm-make-prefix-bindings "H-")
-     ,@(exwm-make-prefix-bindings "s-")))
-  :hook
-  (exwm-update-title . exwm-rename-buffer-title)
-  (exwm-manage-finish . exwm-chrome-set-simulation-key)
+  (ewm-cursor-size 16)
+  (ewm-input-config
+   '((keyboard :repeat-delay 190 :repeat-rate 75)
+     (touchpad :tap t :natural-scroll t :accel-speed 0.5)))
+  (ewm-output-config
+   '(("Dell Inc. DELL U3223QE 9HSDF34" :width 3840 :height 2160 :scale 2)))
+  (ewm-text-input-provider 'external)
+  :bind
+  (:map ewm-mode-map
+        ("H-r" . ewm-run-command-async)
+        ("H-<print>" . ewm-screenshot)
+        ("H-<f1>" . pulseaudio-control-toggle-current-sink-mute)
+        ("H-<f2>" . pulseaudio-control-decrease-sink-volume)
+        ("H-<f3>" . pulseaudio-control-increase-sink-volume)
+        ("H-S-<f1>" . pulseaudio-control-toggle-current-source-mute)
+        ("H-S-<f2>" . pulseaudio-control-decrease-source-volume)
+        ("H-S-<f3>" . pulseaudio-control-increase-source-volume)
+        ("H-1" . tab-1)
+        ("H-2" . tab-2)
+        ("H-3" . tab-3)
+        ("H-4" . tab-4)
+        ("H-5" . tab-5)
+        ("H-6" . tab-6)
+        ("H-7" . tab-7)
+        ("H-8" . tab-8)
+        ("H-9" . tab-last)
+        ("M-0" . winum-select-window-0)
+        ("M-1" . winum-select-window-1)
+        ("M-2" . winum-select-window-2)
+        ("M-3" . winum-select-window-3)
+        ("M-4" . winum-select-window-4)
+        ("M-5" . winum-select-window-5)
+        ("M-6" . winum-select-window-6)
+        ("M-7" . winum-select-window-7)
+        ("M-8" . winum-select-window-8)
+        ("M-9" . winum-select-window-9)
+        ("H-<left>" . windmove-left)
+        ("H-<down>" . windmove-down)
+        ("H-<up>" . windmove-up)
+        ("H-<right>" . windmove-right)
+        ("H-h" . windmove-left)
+        ("H-j" . windmove-down)
+        ("H-k" . windmove-up)
+        ("H-l" . windmove-right)
+        ("H-S-<left>" . windmove-swap-states-left)
+        ("H-S-<down>" . windmove-swap-states-down)
+        ("H-S-<up>" . windmove-swap-states-up)
+        ("H-S-<right>" . windmove-swap-states-right)
+        ("H-H" . windmove-swap-states-left)
+        ("H-J" . windmove-swap-states-down)
+        ("H-K" . windmove-swap-states-up)
+        ("H-L" . windmove-swap-states-right)
+        ("H-x <left>" . windmove-display-left)
+        ("H-x <down>" . windmove-display-down) 
+        ("H-x <up>" . windmove-display-up)
+        ("H-x <right>" . windmove-display-right)
+        ("H-x h" . windmove-display-left)
+        ("H-x j" . windmove-display-down)
+        ("H-x k" . windmove-display-up)
+        ("H-x l" . windmove-display-right)
+        ("H-x S-<left>" . windmove-delete-left)
+        ("H-x S-<down>" . windmove-delete-down)
+        ("H-x S-<up>" . windmove-delete-up)
+        ("H-x S-<right>" . windmove-delete-right)
+        ("H-x H" . windmove-delete-left)
+        ("H-x J" . windmove-delete-down)
+        ("H-x K" . windmove-delete-up)
+        ("H-x L" . windmove-delete-right))
   :config
-  (advice-add #'exwm-layout--hide
-              :after (lambda (id)
-                       (with-current-buffer (exwm--id->buffer id)
-                         (setq exwm--ewmh-state
-                               (delq xcb:Atom:_NET_WM_STATE_HIDDEN
-                                     exwm--ewmh-state))
-                         (exwm-layout--set-ewmh-state id)
-                         (xcb:flush exwm--connection))))
-  (exwm-randr-mode)
   (ednc-mode)
   (setopt echo-bar-format
           (append '((:eval (ednc-top-notification)) " ")
                   echo-bar-format)))
-
-(use-package exwm-randr
-  :init
-  (defun exwm-change-screen-hook ()
-    (let ((xrandr-output-regexp "\n\\([^ ]+\\) connected ")
-          default-output)
-      (with-temp-buffer
-        (call-process "xrandr" nil t nil)
-        (goto-char (point-min))
-        (re-search-forward xrandr-output-regexp nil 'noerror)
-        (setq default-output (match-string 1))
-        (forward-line)
-        (if (not (re-search-forward xrandr-output-regexp nil 'noerror))
-            (call-process
-             "xrandr" nil nil nil
-             "--output" default-output "--auto")
-          (call-process
-           "xrandr" nil nil nil
-           "--output" (match-string 1) "--primary" "--auto"
-           "--output" default-output "--off")
-          (setq exwm-randr-workspace-monitor-plist
-                (list 0 (match-string 1)))))))
-  :hook
-  (exwm-randr-screen-change . exwm-change-screen-hook))
 
 (use-package files
   :custom
@@ -484,13 +370,6 @@
   (:map project-prefix-map
         ("t" . ghostel-project)))
 
-(use-package gnus
-  :custom
-  (gnus-select-method '(nnnil))
-  (gnus-secondary-select-methods
-   '((nntp "nntp.lore.kernel.org")
-     (nntp "news.gmane.io"))))
-
 (use-package grep
   :custom (grep-template "ugrep --color=always -0Iinr -e <R>"))
 
@@ -503,6 +382,10 @@
         ("C-t" . nil)
         ("C-|" . helm-toggle-resplit-window))
   :defer 0.1)
+
+(use-package helm-rgfd
+  :vc (:url "https://github.com/BooAA/helm-rgfd")
+  :bind (:map project-prefix-map ("/" . helm-rgfd)))
 
 (use-package help
   :custom
@@ -569,8 +452,6 @@
 
 (use-package kkp
   :hook (after-init . global-kkp-mode))
-
-(use-package magit)
 
 (use-package mb-depth
   :hook (after-init . minibuffer-depth-indicate-mode))
@@ -640,28 +521,11 @@
 (use-package savehist
   :hook (after-init . savehist-mode))
 
-(use-package scrot
-  :vc (:url "https://github.com/dakra/scrot.el.git")
-  :custom
-  (scrot-local-path "~/Pictures/Screenshots/")
-  (scrot-upload-func nil))
-
 (use-package sendmail
   :custom (send-mail-function 'smtpmail-send-it))
 
-(use-package shell
-  :custom
-  (explicit-shell-file-name "/bin/bash")
-  (shell-has-auto-cd nil))
-
 (use-package shell-command-x
   :hook (after-init . shell-command-x-mode))
-
-(use-package shr
-  :custom
-  (shr-discard-aria-hidden t)
-  (shr-use-fonts nil)
-  (shr-use-xwidgets-for-media t))
 
 (use-package simple
   :custom
@@ -701,8 +565,6 @@
   (after-init . tab-bar-mode)
   (after-init . tab-bar-history-mode))
 
-(use-package telega)
-
 (use-package uniquify
   :custom
   (uniquify-after-kill-buffer-p t)
@@ -720,12 +582,6 @@
 
 (use-package vc-hooks
   :custom (vc-follow-symlinks t))
-
-(use-package vertico
-  :config (vertico-buffer-mode))
-
-(use-package w3m
-  :custom (w3m-search-default-engine "duckduckgo"))
 
 (use-package warning
   :custom (warning-minimum-level :error))

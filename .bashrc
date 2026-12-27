@@ -121,8 +121,7 @@ booaa_setup() {
     mkdir ~/.emacs.d
     ln -s $config/.emacs.d/init.el ~/.emacs.d/init.el
     ln -s $config/.emacs.d/early-init.el ~/.emacs.d/early-init.el
-    ln -s $config/.emacs.d/exwm ~/.emacs.d/exwm
-    ln -s $config/.emacs.d/site-lisp ~/.emacs.d/site-lisp
+    ln -s $config/.emacs.d/ewm ~/.emacs.d/ewm
 }
 
 booaa_reset() {

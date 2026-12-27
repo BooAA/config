@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=EWM
+comment=Emacs Window Manager
+Exec=/home/booaa/.emacs.d/ewm/start.sh
+Type=Application
+DesktopNames=ewm;GNOME
