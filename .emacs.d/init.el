@@ -36,9 +36,14 @@
           winum
           zenburn-theme))
 
-(dolist (p package-selected-packages)
-  (unless (package-installed-p p)
-   (package-install p)))
+(package-install-selected-packages t)
+
+(setopt package-vc-selected-packages
+        '((ecef :url "https://github.com/BooAA/ecef" :lisp-dir "lisp")
+          (ewm :url "https://github.com/ezemtsov/ewm" :lisp-dir "lisp")
+          (helm-rgfd :url "https://github.com/BooAA/helm-rgfd")))
+
+(package-vc-install-selected-packages)
 
 (setopt use-package-always-defer t
         use-package-compute-statistics t
@@ -146,7 +151,6 @@
 (use-package easy-kill-extra)
 
 (use-package ecef
-  :vc (:url "https://github.com/BooAA/ecef" :lisp-dir "lisp")
   :custom
   (ecef-browse-url-force-new t)
   (ecef-search-url "https://www.google.com/search?q=%s"))
@@ -218,7 +222,6 @@
   :custom (enwc-default-backend 'nm))
 
 (use-package ewm
-  :vc (:url "https://github.com/ezemtsov/ewm" :lisp-dir "lisp")
   :init
   (defun ewm-run-command-async (command)
     (interactive (list (read-shell-command "$ ")))
@@ -372,7 +375,9 @@
 (use-package grep
   :custom
   (grep-use-null-device nil)
-  (grep-command "rg -n -H --no-heading --smart-case -e "))
+  (grep-command "rg -n -H --no-heading --smart-case -e ")
+  :bind
+  (:map search-map ("g" . grep)))
 
 (use-package helm
   :custom
@@ -385,7 +390,6 @@
   :defer 0.1)
 
 (use-package helm-rgfd
-  :vc (:url "https://github.com/BooAA/helm-rgfd")
   :bind (:map project-prefix-map ("/" . helm-rgfd)))
 
 (use-package help
