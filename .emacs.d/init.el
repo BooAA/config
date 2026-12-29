@@ -80,7 +80,7 @@
   (ring-bell-function #'ignore)
   (scroll-preserve-screen-position t)
   (use-short-answers t)
-  (user-full-name "Jack Lee")
+  (user-full-name "BooAA")
   (visible-cursor nil)
   (window-combination-resize t)
 
@@ -153,6 +153,7 @@
 (use-package ecef
   :custom
   (ecef-browse-url-force-new t)
+  (ecef-permission-file (no-littering-expand-var-file-name "ecef-permissions"))
   (ecef-search-url "https://www.google.com/search?q=%s"))
 
 (use-package echo-bar
