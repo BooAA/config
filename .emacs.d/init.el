@@ -571,6 +571,9 @@
   (after-init . tab-bar-mode)
   (after-init . tab-bar-history-mode))
 
+(use-package tramp
+  :custom (tramp-use-connection-share nil))
+
 (use-package uniquify
   :custom
   (uniquify-after-kill-buffer-p t)

@@ -7,6 +7,11 @@ if [[ -t 0 && $- = *i* ]]; then
     stty -ixon
 fi 
 
+if [[ $TERM == "dumb" ]]; then
+    PS1='$ '
+    return
+fi
+
 if ! shopt -oq posix; then
     if [ -f /usr/share/bash-completion/bash_completion ]; then
         . /usr/share/bash-completion/bash_completion
