@@ -236,7 +236,6 @@
       (start-process-shell-command
        "grim-slurp" nil
        (format "grim -g \"$(slurp)\" %s" (shell-quote-argument file)))))
-
   :custom
   (ewm-cursor-size 16)
   (ewm-input-config
@@ -355,6 +354,12 @@
     (let ((num (- (event-basic-type last-command-event) ?0)))
       (when (and (>= num 1) (<= num 9))
         (ghostel num))))
+
+  (defun ghostel-project-num ()
+    (interactive)
+    (let ((num (- (event-basic-type last-command-event) ?0)))
+      (when (and (>= num 1) (<= num 9))
+        (ghostel-project num))))
   :custom
   (ghostel-buffer-identification-format nil)
   (ghostel-buffer-name-function nil)
@@ -370,7 +375,15 @@
   ("C-M-8" . ghostel-num)
   ("C-M-9" . ghostel-num)
   (:map project-prefix-map
-        ("t" . ghostel-project)))
+        ("1" . ghostel-project-num)
+        ("2" . ghostel-project-num)
+        ("3" . ghostel-project-num)
+        ("4" . ghostel-project-num)
+        ("5" . ghostel-project-num)
+        ("6" . ghostel-project-num)
+        ("7" . ghostel-project-num)
+        ("8" . ghostel-project-num)
+        ("9" . ghostel-project-num)))
 
 (use-package grep
   :custom
