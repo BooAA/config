@@ -1,5 +1,0 @@
-[Desktop Entry]
-Name=stumpwm
-Comment=The Stump Window Manager
-Exec=/home/liangjlee/.stumpwm.d/start
-Type=Application
