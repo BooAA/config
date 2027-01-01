@@ -119,6 +119,7 @@ booaa_setup() {
     ln -s $config/.bashrc ~/.bashrc
     ln -s $config/.inputrc ~/.inputrc
     ln -s $config/alacritty ~/.config/alacritty
+    ln -s $config/nvim ~/.config/nvim
 
     mkdir ~/.config/tmux
     ln -s $config/tmux/tmux.conf ~/.config/tmux/tmux.conf

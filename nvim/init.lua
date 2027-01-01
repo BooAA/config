@@ -16,10 +16,21 @@ vim.opt.backup = false
 vim.opt.undofile = true
 vim.opt.writebackup = false
 
-vim.opt.number = true
+-- vim.opt.number = true
 vim.opt.mouse = "a"
 vim.opt.termguicolors = true
-vim.opt.syntax = "enable"
-vim.opt.cursorline = true
+-- vim.opt.syntax = "enable"
+-- vim.opt.cursorline = true
 
-vim.cmd 'colorscheme zenburn'
+vim.opt.clipboard = "unnamedplus"
+vim.g.clipboard = 'osc52'
+
+vim.cmd("syntax off")
+
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(args)
+    pcall(vim.treesitter.stop, args.buf)
+  end,
+})
+
+vim.cmd.colorscheme("vim")
